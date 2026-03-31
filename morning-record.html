@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아침 기록</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+        "Noto Sans KR", sans-serif;
+      background: #f8f6f2;
+      color: #2f2a25;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .sub {
+      margin: 0;
+      color: #7b746d;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .today {
+      margin-top: 14px;
+      font-size: 15px;
+      color: #5f5851;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid #e4ddd6;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      background: #fffdfa;
+      color: #2f2a25;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #cbbda9;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .weather-btn {
+      border: 1px solid #e6ddd3;
+      background: #fffdfa;
+      border-radius: 16px;
+      padding: 14px 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: #5c544c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .weather-btn:hover {
+      transform: translateY(-1px);
+      border-color: #d5c6b5;
+    }
+
+    .weather-btn.selected {
+      background: #f4ece3;
+      border-color: #cbbda9;
+      color: #2f2a25;
+    }
+
+    .weather-emoji {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .weather-name {
+      font-size: 13px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .save-btn {
+      background: #d9c8b4;
+      color: #2f2a25;
+    }
+
+    .delete-all-btn {
+      background: #eee7df;
+      color: #5a5148;
+    }
+
+    .photo-preview-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .photo-preview-wrap.show {
+      display: block;
+    }
+
+    .photo-preview {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+      border: 1px solid #eee6de;
+    }
+
+    .empty {
+      color: #8b837b;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .record {
+      padding: 16px;
+      border-radius: 16px;
+      background: #fcfaf7;
+      border: 1px solid #eee6de;
+      margin-bottom: 12px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .record-date {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .mood-badge {
+      font-size: 14px;
+      background: #f2ebe3;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: #5b534b;
+    }
+
+    .record-line {
+      margin: 6px 0;
+      line-height: 1.6;
+      font-size: 15px;
+      color: #3b342e;
+    }
+
+    .record-label {
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .record-weather {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f7f0e8;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .record-photo {
+      width: 100%;
+      border-radius: 14px;
+      margin-top: 12px;
+      display: block;
+    }
+
+    .small-btn {
+      margin-top: 10px;
+      background: #f3efea;
+      color: #5e554c;
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .weather-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>아침 기록</h1>
+      <p class="sub">날씨와 기분, 오늘 아침의 장면을 가볍게 남겨보세요.</p>
+      <p class="today" id="todayText"></p>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>날씨 아이콘</label>
+        <div class="weather-grid" id="weatherGrid">
+          <button type="button" class="weather-btn" data-weather="맑음" data-emoji="☀️">
+            <span class="weather-emoji">☀️</span>
+            <span class="weather-name">맑음</span>
+          </button>
+
+          <button type="button" class="weather-btn" data-weather="흐림" data-emoji="☁️">
+            <span class="weather-emoji">☁️</span>
+            <span class="weather-name">흐림</span>
+          </button>
+
+          <button type="button" class="weather-btn" data-weather="비" data-emoji="🌧️">
+            <span class="weather-emoji">🌧️</span>
+            <span class="weather-name">비</span>
+          </button>
+
+          <button type="button" class="weather-btn" data-weather="꽃핀 봄날" data-emoji="🌸">
+            <span class="weather-emoji">🌸</span>
+            <span class="weather-name">봄날</span>
+          </button>
+
+          <button type="button" class="weather-btn" data-weather="바람" data-emoji="🍃">
+            <span class="weather-emoji">🍃</span>
+            <span class="weather-name">바람</span>
+          </button>
+
+          <button type="button" class="weather-btn" data-weather="쌀쌀함" data-emoji="❄️">
+            <span class="weather-emoji">❄️</span>
+            <span class="weather-name">쌀쌀함</span>
+          </button>
+
+          <button type="button" class="weather-btn" data-weather="노을" data-emoji="🌇">
+            <span class="weather-emoji">🌇</span>
+            <span class="weather-name">노을빛</span>
+          </button>
+
+          <button type="button" class="weather-btn" data-weather="무지개" data-emoji="🌈">
+            <span class="weather-emoji">🌈</span>
+            <span class="weather-name">무지개</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="weatherText">날씨 한 줄</label>
+        <input
+          id="weatherText"
+          type="text"
+          placeholder="예: 비 온 뒤 공기가 맑고 하늘이 유난히 푸르다"
+        />
+      </div>
+
+      <div class="field">
+        <label for="mood">기분</label>
+        <input
+          id="mood"
+          type="text"
+          placeholder="예: 잔잔함, 맑음, 피곤하지만 평온함"
+        />
+      </div>
+
+      <div class="field">
+        <label for="scene">오늘의 장면</label>
+        <textarea
+          id="scene"
+          placeholder="예: 민하는 유모차에서 잠이 들었고, 나는 방금 쪄낸 떡을 먹고 있었다."
+        ></textarea>
+      </div>
+
+      <div class="field">
+        <label for="photo">오늘의 사진</label>
+        <input id="photo" type="file" accept="image/*" />
+        <div class="photo-preview-wrap" id="photoPreviewWrap">
+          <img id="photoPreview" class="photo-preview" alt="사진 미리보기" />
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="save-btn" id="saveBtn">저장하기</button>
+        <button class="delete-all-btn" id="deleteAllBtn">전체 삭제</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">지난 기록</h2>
+      <div id="recordList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "morning-records";
+
+    const todayText = document.getElementById("todayText");
+    const weatherTextInput = document.getElementById("weatherText");
+    const moodInput = document.getElementById("mood");
+    const sceneInput = document.getElementById("scene");
+    const photoInput = document.getElementById("photo");
+    const photoPreview = document.getElementById("photoPreview");
+    const photoPreviewWrap = document.getElementById("photoPreviewWrap");
+    const saveBtn = document.getElementById("saveBtn");
+    const deleteAllBtn = document.getElementById("deleteAllBtn");
+    const recordList = document.getElementById("recordList");
+    const weatherButtons = document.querySelectorAll(".weather-btn");
+
+    let selectedWeather = "";
+    let selectedWeatherEmoji = "";
+    let previewPhotoData = "";
+
+    function formatToday(date) {
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      const weekdays = ["일", "월", "화", "수", "목", "금", "토"];
+      const weekday = weekdays[date.getDay()];
+      return `${year}년 ${month}월 ${day}일 (${weekday})`;
+    }
+
+    function getNowLabel(date) {
+      const hours = date.getHours();
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${hours}:${minutes}`;
+    }
+
+    function loadRecords() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function setSelectedWeather(button) {
+      weatherButtons.forEach((btn) => btn.classList.remove("selected"));
+      button.classList.add("selected");
+      selectedWeather = button.dataset.weather;
+      selectedWeatherEmoji = button.dataset.emoji;
+    }
+
+    weatherButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setSelectedWeather(button);
+      });
+    });
+
+    photoInput.addEventListener("change", function () {
+      const file = this.files[0];
+
+      if (!file) {
+        previewPhotoData = "";
+        photoPreview.src = "";
+        photoPreviewWrap.classList.remove("show");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function () {
+        previewPhotoData = reader.result;
+        photoPreview.src = previewPhotoData;
+        photoPreviewWrap.classList.add("show");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function renderRecords() {
+      const records = loadRecords();
+
+      if (records.length === 0) {
+        recordList.innerHTML = `
+          <p class="empty">
+            아직 기록이 없어요.<br />
+            오늘 아침의 공기와 기분을 남겨보세요.
+          </p>
+        `;
+        return;
+      }
+
+      recordList.innerHTML = records
+        .map((record) => {
+          return `
+            <div class="record">
+              <div class="record-top">
+                <div class="record-date">${record.date} · ${record.time}</div>
+                <div class="mood-badge">${escapeHtml(record.mood || "기분 없음")}</div>
+              </div>
+
+              ${
+                record.weather || record.weatherEmoji
+                  ? `<div class="record-weather">
+                      <span>${escapeHtml(record.weatherEmoji || "")}</span>
+                      <span>${escapeHtml(record.weather || "")}</span>
+                    </div>`
+                  : ""
+              }
+
+              ${
+                record.weatherText
+                  ? `<div class="record-line">
+                      <span class="record-label">날씨 느낌</span>${escapeHtml(record.weatherText)}
+                    </div>`
+                  : ""
+              }
+
+              <div class="record-line">
+                <span class="record-label">장면</span>${escapeHtml(record.scene)}
+              </div>
+
+              ${
+                record.photo
+                  ? `<img class="record-photo" src="${record.photo}" alt="기록 사진" />`
+                  : ""
+              }
+
+              <button class="small-btn" onclick="deleteRecord('${record.id}')">이 기록 삭제</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function clearForm() {
+      weatherTextInput.value = "";
+      moodInput.value = "";
+      sceneInput.value = "";
+      photoInput.value = "";
+      photoPreview.src = "";
+      previewPhotoData = "";
+      photoPreviewWrap.classList.remove("show");
+      selectedWeather = "";
+      selectedWeatherEmoji = "";
+      weatherButtons.forEach((btn) => btn.classList.remove("selected"));
+    }
+
+    function saveNewRecord(record) {
+      const records = loadRecords();
+      records.unshift(record);
+      saveRecords(records);
+      clearForm();
+      renderRecords();
+    }
+
+    function createRecord() {
+      const weatherText = weatherTextInput.value.trim();
+      const mood = moodInput.value.trim();
+      const scene = sceneInput.value.trim();
+
+      if (!scene) {
+        alert("오늘의 장면은 꼭 적어주세요.");
+        return;
+      }
+
+      const now = new Date();
+
+      const newRecord = {
+        id: String(Date.now()),
+        date: formatToday(now),
+        time: getNowLabel(now),
+        weather: selectedWeather,
+        weatherEmoji: selectedWeatherEmoji,
+        weatherText,
+        mood,
+        scene,
+        photo: previewPhotoData || ""
+      };
+
+      saveNewRecord(newRecord);
+    }
+
+    function deleteRecord(id) {
+      const ok = confirm("이 기록을 삭제할까요?");
+      if (!ok) return;
+
+      const records = loadRecords().filter((record) => record.id !== id);
+      saveRecords(records);
+      renderRecords();
+    }
+
+    function deleteAllRecords() {
+      const records = loadRecords();
+
+      if (records.length === 0) {
+        alert("삭제할 기록이 아직 없어요.");
+        return;
+      }
+
+      const ok = confirm("정말 전체 기록을 삭제할까요?");
+      if (!ok) return;
+
+      localStorage.removeItem(STORAGE_KEY);
+      renderRecords();
+    }
+
+    saveBtn.addEventListener("click", createRecord);
+    deleteAllBtn.addEventListener("click", deleteAllRecords);
+
+    todayText.textContent = `오늘은 ${formatToday(new Date())}`;
+    renderRecords();
+
+    window.deleteRecord = deleteRecord;
+  </script>
+</body>
+</html>
